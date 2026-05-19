@@ -1,0 +1,39 @@
+volumes:
+  int_practice1_postgres_data:
+
+services:
+
+
+  # The postgres base image automatically creates the default 'postgres' user, and 'postgres' database
+  database:
+    image: postgres:18
+    restart: unless-stopped # or always
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres  # Defaults to 'postgres'
+      - POSTGRES_PASSWORD=postgres  # The only required ENV var
+      - POSTGRES_DB=postgres  # Defaults to 'postgres'
+    volumes:  # Enable data persistence
+      - int_practice1_postgres_data:/var/lib/postgresql
+
+  db_admin:
+    image: adminer
+    restart: unless-stopped # or always
+    ports:
+      - "8080:8080"
+
+  api:
+    build: .
+    restart: unless-stopped # or always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - database
+    environment:
+      - DB_HOST=database
+      - DB_PORT=5432
+      - DB_NAME=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+
